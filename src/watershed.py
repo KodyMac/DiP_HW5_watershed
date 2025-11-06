@@ -35,3 +35,28 @@ def kmeans_seg(img, k=3, mode="col+pos"):
     label_img = labels.reshape((rows, cols))
     clustered = np.uint8(255 * label_img / (k-1))
     return label_img, clustered
+
+
+"""convert kmeans label image to binary foreground mask
+    choose_darkest: pick cluster with lowest mean intensity
+    combine_clusters: list of cluster indices to include"""
+"""def get_foreground_mask_from_kmeans(label_img, choose_darkest=True, combine_clusters=None):
+    rows, cols = label_img.shape
+    mask = np.zeros_like(label_img, dtype=np.uint8)
+
+    if combine_clusters is not None:
+        for c in combine_clusters:
+            mask[label_img == c] = 255
+        return mask
+    return mask"""
+
+"""remove connected components smaller than min_area from binary mask"""
+def remove_small_objects(mask, min_area=64):
+    nb_components, labels, stats, centroids = cv2.connectedComponentsWithStats(mask, connectivity=8)
+    out_mask = np.zeros_like(mask)
+    for i in range(1, nb_components): #skip background
+        area = stats[i, cv2.CC_STAT_AREA]
+        if area >= min_area:
+            out_mask[labels == i] = 255
+    return out_mask
+
